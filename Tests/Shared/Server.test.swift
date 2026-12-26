@@ -209,7 +209,7 @@ class ServerTests: XCTestCase {
         var securityExceptions = SecurityExceptions()
         try securityExceptions.add(for: .unitTestDotExampleDotCom1)
 
-        info.connection.cloudhookURL = URL(string: "https://hooks.nabu.casa/webhook-id")
+        info.connection.cloudhookURL = URL(string: "https://hooks.nabu.invalid/webhook-id")
         info.connection.webhookSecret = "webhook-secret"
         info.connection.securityExceptions = securityExceptions
         info.connection.clientCertificate = ClientCertificate(
@@ -284,7 +284,7 @@ class ServerTests: XCTestCase {
         var info = ServerInfo.fake()
         info.connection.set(address: URL(string: "http://internal.example.com:8123"), for: .internal)
         info.connection.set(address: URL(string: "https://external.example.com"), for: .external)
-        info.connection.cloudhookURL = URL(string: "https://hooks.nabu.casa/webhook-id")
+        info.connection.cloudhookURL = URL(string: "https://hooks.nabu.invalid/webhook-id")
         info.connection.internalSSIDs = ["my_ssid"]
         let server = Server.fake(initial: info)
         setNetworkState(NetworkState(ssid: "other_ssid"))
@@ -298,7 +298,7 @@ class ServerTests: XCTestCase {
         var info = ServerInfo.fake()
         info.connection.set(address: URL(string: "http://internal.example.com:8123"), for: .internal)
         info.connection.set(address: URL(string: "https://external.example.com"), for: .external)
-        info.connection.cloudhookURL = URL(string: "https://hooks.nabu.casa/webhook-id")
+        info.connection.cloudhookURL = URL(string: "https://hooks.nabu.invalid/webhook-id")
         info.connection.internalSSIDs = ["my_ssid"]
         let server = Server.fake(initial: info)
         setNetworkState(NetworkState(ssid: "my_ssid"))

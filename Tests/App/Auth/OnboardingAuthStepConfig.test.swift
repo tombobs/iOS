@@ -55,12 +55,12 @@ class OnboardingAuthStepConfigTests: XCTestCase {
 
     func testSignedInURLPrefersTheInternalURL() {
         var connection = ServerInfo.fake().connection
-        connection.set(address: URL(string: "http://192.168.1.10:8123/"), for: .internal)
+        connection.set(address: URL(string: "http://internal.invalid:8123/"), for: .internal)
         connection.set(address: URL(string: "https://example.com"), for: .external)
-        connection.cloudhookURL = URL(string: "https://hooks.nabu.casa/cloudhook-id")
-        connection.set(address: URL(string: "https://ui.nabu.casa"), for: .remoteUI)
+        connection.cloudhookURL = URL(string: "https://hooks.nabu.invalid/cloudhook-id")
+        connection.set(address: URL(string: "https://ui.nabu.invalid"), for: .remoteUI)
 
-        XCTAssertEqual(OnboardingAuthStepConfig.signedInURL(of: connection), URL(string: "http://192.168.1.10:8123"))
+        XCTAssertEqual(OnboardingAuthStepConfig.signedInURL(of: connection), URL(string: "http://internal.invalid:8123"))
     }
 
     func testSignedInURLFallsBackToTheExternalURL() {

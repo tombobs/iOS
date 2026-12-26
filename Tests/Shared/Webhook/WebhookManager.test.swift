@@ -234,7 +234,7 @@ class WebhookManagerTests: XCTestCase {
         line: UInt = #line
     ) throws {
         let expectedRequest = WebhookRequest(type: "webhook_name", data: ["json": true])
-        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.casa/cloudhook-id"))
+        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.invalid/cloudhook-id"))
         api1.server.info.connection.cloudhookURL = cloudhookURL
         useNetworkAwayFromHome()
 
@@ -261,7 +261,7 @@ class WebhookManagerTests: XCTestCase {
 
     func testSendingEphemeralKeepsCloudhookErrorWhenFallbackFails() throws {
         let expectedRequest = WebhookRequest(type: "webhook_name", data: ["json": true])
-        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.casa/cloudhook-id"))
+        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.invalid/cloudhook-id"))
         api1.server.info.connection.cloudhookURL = cloudhookURL
         useNetworkAwayFromHome()
 
@@ -281,7 +281,7 @@ class WebhookManagerTests: XCTestCase {
 
     func testSendingEphemeralDoesNotFallBackForOtherCloudhookErrors() throws {
         let expectedRequest = WebhookRequest(type: "webhook_name", data: ["json": true])
-        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.casa/cloudhook-id"))
+        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.invalid/cloudhook-id"))
         api1.server.info.connection.cloudhookURL = cloudhookURL
         useNetworkAwayFromHome()
 
@@ -322,7 +322,7 @@ class WebhookManagerTests: XCTestCase {
 
     func testSendingEphemeralKeepsCloudhookErrorWithoutAnActiveURL() throws {
         let expectedRequest = WebhookRequest(type: "webhook_name", data: ["json": true])
-        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.casa/cloudhook-id"))
+        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.invalid/cloudhook-id"))
         api1.server.info.connection = ConnectionInfo(
             externalURL: nil,
             internalURL: nil,
@@ -1088,7 +1088,7 @@ class WebhookManagerTests: XCTestCase {
     func testSendPersistentRetriesCloudhookWhenInternalURLIsUnreachable() throws {
         Current.isBackgroundRequestsImmediate = { false }
         let urls = try useInternalURLAtHome()
-        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.casa/cloudhook-id"))
+        let cloudhookURL = try XCTUnwrap(URL(string: "https://hooks.nabu.invalid/cloudhook-id"))
         api1.server.info.connection.cloudhookURL = cloudhookURL
         let expectedRequest = WebhookRequest(type: "update_location", data: ["json": true])
 
@@ -1264,7 +1264,7 @@ class WebhookManagerTests: XCTestCase {
 
     func testRemoteWebhookURLUsesRemoteUIWhenCloudIsEnabled() throws {
         let urls = try useInternalURLAtHome()
-        let remoteUIURL = try XCTUnwrap(URL(string: "https://example.ui.nabu.casa"))
+        let remoteUIURL = try XCTUnwrap(URL(string: "https://example.ui.nabu.invalid"))
         api1.server.info.connection.set(address: remoteUIURL, for: .remoteUI)
         api1.server.info.connection.useCloud = true
 
@@ -1308,7 +1308,7 @@ class WebhookManagerTests: XCTestCase {
     }
 
     private func useInternalURLAtHome() throws -> (internal: URL, external: URL) {
-        let internalBaseURL = try XCTUnwrap(URL(string: "http://192.168.1.2:8123"))
+        let internalBaseURL = try XCTUnwrap(URL(string: "http://internal.invalid:8123"))
         api1.server.info.connection.set(address: internalBaseURL, for: .internal)
 
         let connectivity = Current.connectivity

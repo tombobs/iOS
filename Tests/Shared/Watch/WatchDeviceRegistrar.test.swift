@@ -196,8 +196,8 @@ struct WatchDeviceRegistrarTests {
             from: [
                 "webhook_id": "abc123",
                 "secret": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
-                "cloudhook_url": "https://hooks.nabu.casa/abc",
-                "remote_ui_url": "https://example.ui.nabu.casa",
+                "cloudhook_url": "https://hooks.nabu.invalid/abc",
+                "remote_ui_url": "https://example.ui.nabu.invalid",
             ] as [String: Any],
             identity: identity,
             registeredAt: registeredAt
@@ -205,7 +205,7 @@ struct WatchDeviceRegistrarTests {
 
         #expect(registration.webhookID == "abc123")
         #expect(registration.webhookSecret == "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff")
-        #expect(registration.cloudhookURL == URL(string: "https://hooks.nabu.casa/abc"))
+        #expect(registration.cloudhookURL == URL(string: "https://hooks.nabu.invalid/abc"))
         #expect(registration.registeredAt == registeredAt)
         #expect(registration.registeredSensorEnablement.isEmpty)
         #expect(registration.deviceName == "My Apple Watch")
@@ -240,13 +240,13 @@ struct WatchDeviceRegistrarTests {
             send: { _, body, timeout in
                 capture.body = body
                 capture.timeout = timeout
-                return ["webhook_id": "new-hook", "secret": "0011", "cloudhook_url": "https://hooks.nabu.casa/new"]
+                return ["webhook_id": "new-hook", "secret": "0011", "cloudhook_url": "https://hooks.nabu.invalid/new"]
             }
         )
 
         #expect(registration.webhookID == "new-hook")
         #expect(registration.webhookSecret == "0011")
-        #expect(registration.cloudhookURL == URL(string: "https://hooks.nabu.casa/new"))
+        #expect(registration.cloudhookURL == URL(string: "https://hooks.nabu.invalid/new"))
         #expect(registration.registeredAt == Date(timeIntervalSince1970: 1_700_000_000))
         #expect(store.registration(for: server.identifier) == registration)
         #expect(registration.deviceName == "My Apple Watch")

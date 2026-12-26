@@ -12,8 +12,8 @@ struct ServerInfoConfigResponseTests {
             "location_name": "Casa",
             "hass_device_id": "device-1",
             "instance_id": "instance-1",
-            "cloudhook_url": "https://hooks.nabu.casa/webhook-id",
-            "remote_ui_url": "https://example.ui.nabu.casa",
+            "cloudhook_url": "https://hooks.nabu.invalid/webhook-id",
+            "remote_ui_url": "https://example.ui.nabu.invalid",
         ]))
         var info = ServerInfo.fake()
 
@@ -23,8 +23,8 @@ struct ServerInfoConfigResponseTests {
         #expect(info.hassDeviceId == "device-1")
         #expect(info.remoteName == "Casa")
         #expect(info.version == Version(major: 2026, minor: 9, patch: 3))
-        #expect(info.connection.cloudhookURL == URL(string: "https://hooks.nabu.casa/webhook-id"))
-        #expect(info.connection.address(for: .remoteUI) == URL(string: "https://example.ui.nabu.casa"))
+        #expect(info.connection.cloudhookURL == URL(string: "https://hooks.nabu.invalid/webhook-id"))
+        #expect(info.connection.address(for: .remoteUI) == URL(string: "https://example.ui.nabu.invalid"))
     }
 
     @Test("A Home Assistant too old to report an instance ID keeps the stored one")

@@ -734,7 +734,7 @@ final class LiveActivityRegistryTokenReachabilityTests: XCTestCase {
             info.connection.set(address: nil, for: .external)
             info.connection.set(address: URL(string: "http://homeassistant.invalid:8123")!, for: .internal)
             info.connection.connectionAccessSecurityLevel = .mostSecure
-            info.connection.cloudhookURL = URL(string: "https://hooks.nabu.casa/abc")!
+            info.connection.cloudhookURL = URL(string: "https://hooks.nabu.invalid/abc")!
         }
         let servers = await LiveActivityRegistry.serversWithResolvableWebhookURL([server])
         XCTAssertEqual(servers.map(\.identifier), ["cloudhook"])

@@ -21,6 +21,16 @@ final class HomeAssistantAPIIdentityTests: XCTestCase {
         super.tearDown()
     }
 
+    func testRemoteFixtureUsesReservedCloudHosts() throws {
+        let connection = ServerFixture.withRemoteConnection.info.connection
+        let hook = try XCTUnwrap(connection.cloudhookURL?.host)
+        let remote = try XCTUnwrap(connection.address(for: .remoteUI)?.host)
+
+        XCTAssertTrue(hook.hasSuffix(".invalid"))
+        XCTAssertTrue(remote.hasSuffix(".invalid"))
+        XCTAssertNotEqual(hook, remote)
+    }
+
     func testCurrentUserUsesWebSocketEndpoint() {
         let api = HomeAssistantAPI(server: ServerFixture.withRemoteConnection)
         let connection = FakeHAConnection()
