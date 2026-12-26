@@ -864,8 +864,8 @@ private enum OnboardingTestServers {
         make(identifier: "remote", name: "Remote Server", connection: .init(
             externalURL: URL(string: "https://external.example.com"),
             internalURL: URL(string: "http://internal.example.com"),
-            cloudhookURL: URL(string: "https://hooks.nabu.casa/webhook-id"),
-            remoteUIURL: URL(string: "https://ui.nabu.casa"),
+            cloudhookURL: URL(string: "https://hooks.nabu.invalid/webhook-id"),
+            remoteUIURL: URL(string: "https://ui.nabu.invalid"),
             webhookID: "webhook-id",
             webhookSecret: "webhook-secret",
             internalSSIDs: nil,

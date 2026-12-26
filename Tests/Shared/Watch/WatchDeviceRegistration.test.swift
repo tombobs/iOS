@@ -7,7 +7,7 @@ struct WatchDeviceRegistrationTests {
         let registration = WatchDeviceRegistration(
             webhookID: "hook",
             webhookSecret: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
-            cloudhookURL: URL(string: "https://hooks.nabu.casa/hook"),
+            cloudhookURL: URL(string: "https://hooks.nabu.invalid/hook"),
             registeredAt: Date(timeIntervalSince1970: 1_700_000_000),
             registeredSensorEnablement: ["battery_level": true, "battery_state": false],
             deviceName: "My iPhone Apple Watch",

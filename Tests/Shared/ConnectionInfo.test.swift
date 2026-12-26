@@ -1000,7 +1000,7 @@ class ConnectionInfoTests: XCTestCase {
             externalURL: URL(string: "https://home.example.com"),
             internalURL: URL(string: "http://HomeAssistant.invalid:8123/lovelace"),
             cloudhookURL: nil,
-            remoteUIURL: URL(string: "https://remote.ui.nabu.casa"),
+            remoteUIURL: URL(string: "https://remote.ui.nabu.invalid"),
             webhookID: "webhook",
             webhookSecret: nil,
             internalSSIDs: nil,

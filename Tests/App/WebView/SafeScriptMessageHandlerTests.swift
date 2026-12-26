@@ -13,7 +13,7 @@ struct SafeScriptMessageHandlerTests {
 
         #expect(handler.shouldAllowMessage(isMainFrame: true, scheme: "https", host: "external.example.com", port: 443))
         #expect(handler.shouldAllowMessage(isMainFrame: true, scheme: "http", host: "internal.example.com", port: 80))
-        #expect(handler.shouldAllowMessage(isMainFrame: true, scheme: "https", host: "ui.nabu.casa", port: 443))
+        #expect(handler.shouldAllowMessage(isMainFrame: true, scheme: "https", host: "ui.nabu.invalid", port: 443))
     }
 
     @Test func allowsMainFrameMessageWhenImplicitPortsAreReportedAsZero() {
@@ -25,7 +25,7 @@ struct SafeScriptMessageHandlerTests {
 
         #expect(handler.shouldAllowMessage(isMainFrame: true, scheme: "https", host: "external.example.com", port: 0))
         #expect(handler.shouldAllowMessage(isMainFrame: true, scheme: "http", host: "internal.example.com", port: 0))
-        #expect(handler.shouldAllowMessage(isMainFrame: true, scheme: "https", host: "ui.nabu.casa", port: 0))
+        #expect(handler.shouldAllowMessage(isMainFrame: true, scheme: "https", host: "ui.nabu.invalid", port: 0))
     }
 
     @Test func allowsMainFrameMessageFromBracketedIPv6Host() {

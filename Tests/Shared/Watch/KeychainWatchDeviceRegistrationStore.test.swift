@@ -10,7 +10,7 @@ struct KeychainWatchDeviceRegistrationStoreTests {
         WatchDeviceRegistration(
             webhookID: "hook",
             webhookSecret: "secret",
-            cloudhookURL: URL(string: "https://hooks.nabu.casa/hook"),
+            cloudhookURL: URL(string: "https://hooks.nabu.invalid/hook"),
             registeredAt: Date(timeIntervalSince1970: 1_700_000_000),
             registeredSensorEnablement: ["battery_level": true]
         )

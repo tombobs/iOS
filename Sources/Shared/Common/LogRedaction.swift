@@ -14,6 +14,7 @@ public enum LogRedaction {
     static let sensitiveKeys: Set<String> = [
         "access_token",
         "cloudhook_url",
+        "hass_confirm_id",
         "push_token",
         "refresh_token",
         "remote_ui_url",
@@ -36,6 +37,8 @@ public enum LogRedaction {
         "password",
         "psk",
     ]
+
+    private static let sensitiveFields = sensitiveKeys.union(credentialKeys)
 
     private struct Rule {
         let expression: NSRegularExpression
@@ -95,6 +98,13 @@ public enum LogRedaction {
         let keyPattern = keys.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
         let secret = "$1\(placeholder)"
         return [
+            credentialRule,
+            passwordQueryRule,
+            Rule(
+                pattern: #"([?&](?:authSig|token)=)"# + value,
+                template: secret,
+                anchors: ["authSig=", "token="]
+            ),
             Rule(pattern: #"(\bBearer\s+)[^\s"'\\,;]+"#, template: secret, anchors: ["Bearer"]),
             Rule(
                 pattern: #"(\b(?:"# + keyPattern + #")\b\\?"?\)?\s*[:=]\s*\\?"?)"# + value,
@@ -151,6 +161,12 @@ public enum LogRedaction {
         anchors: ["code"]
     )
 
+    private static let numericActionCodeRule: Rule? = Rule(
+        pattern: #"("code"\s*:\s*)-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?"#,
+        template: "$1\(placeholder)",
+        anchors: ["code"]
+    )
+
     /// Takes passwords out of a line, whether or not logs are redacted otherwise.
     public static func redactCredentials(_ text: String) -> String {
         guard credentialKeys.contains(where: text.contains) else {
@@ -179,20 +195,16 @@ public enum LogRedaction {
     private static let unloggedNames = Set(DashboardServerCommand.unloggedCommands.map(\.rawValue))
         .union(DashboardServerSubscription.unloggedSubscriptions.map(\.rawValue))
 
-    /// Their names, as the WebSocket writes them in its messages.
-    private static let unloggedTypes = unloggedNames.map {
-        #""type":""# + $0.replacingOccurrences(of: "/", with: #"\/"#) + #"""#
-    }
-
     /// Takes what is secret out of a line the WebSocket logs, whether or not logs are redacted
     /// otherwise: it logs every message it sends in full, and every refusal with the value the
     /// server refused.
     public static func redactWebSocket(_ text: String) -> String {
-        if text.hasPrefix(sendingPrefix + "{"), unloggedTypes.contains(where: text.contains) {
-            return redactMessage(text)
-        }
         if text.hasPrefix(sendingPrefix) {
-            return apply([actionCodeRule], to: redactCredentials(text))
+            let body = text.dropFirst(sendingPrefix.count).drop(while: { $0.isWhitespace })
+            if body.first == "{" {
+                return redactMessage(body, original: text)
+            }
+            return redactAction(text)
         }
         guard text.hasPrefix("Received: result failure"), let refusedValueExpression else {
             return redactCredentials(text)
@@ -207,17 +219,22 @@ public enum LogRedaction {
 
     private static let sendingPrefix = "Sending: "
 
+    private static func redactAction(_ text: String) -> String {
+        apply([actionCodeRule, numericActionCodeRule], to: redactCredentials(text))
+    }
+
     /// Leaves only the number and the name of a message whose command is not to be logged, and what
     /// it asks the Supervisor for.
-    private static func redactMessage(_ text: String) -> String {
-        let json = Data(text.dropFirst(sendingPrefix.count).utf8)
+    private static func redactMessage(_ body: Substring, original: String) -> String {
+        // Match the decoded type so whitespace and optional JSON slash escaping make no difference.
+        let json = Data(body.utf8)
         guard let message = try? JSONSerialization.jsonObject(with: json) as? [String: Any],
               let type = message["type"] as? String else {
             return sendingPrefix + placeholder
         }
         // Another command can hold such a name somewhere in what it sends.
         guard unloggedNames.contains(type) else {
-            return redactCredentials(text)
+            return redactAction(original)
         }
         let identifier = message["id"].map { "\($0) " } ?? ""
         let endpoint = (message["endpoint"] as? String).map { " \($0)" } ?? ""
@@ -287,13 +304,13 @@ public enum LogRedaction {
         switch value {
         case let dictionary as [String: Any]:
             return dictionary.reduce(into: [String: Any]()) { result, element in
-                result[element.key] = sensitiveKeys.contains(element.key)
+                result[element.key] = sensitiveFields.contains(element.key)
                     ? placeholder
                     : scrubValues(in: element.value)
             }
         case let dictionary as [AnyHashable: Any]:
             return dictionary.reduce(into: [AnyHashable: Any]()) { result, element in
-                let isSensitive = (element.key.base as? String).map(sensitiveKeys.contains) ?? false
+                let isSensitive = (element.key.base as? String).map(sensitiveFields.contains) ?? false
                 result[element.key] = isSensitive ? placeholder : scrubValues(in: element.value)
             }
         case let array as [Any]:

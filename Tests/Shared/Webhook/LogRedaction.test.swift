@@ -61,6 +61,54 @@ struct LogRedactionTests {
         )
     }
 
+    @Test func redactsSignedPathsAndImageTokens() {
+        let path = "/api/image/serve/id?token=a.b-c&size=2&authSig=e.f_g"
+        #expect(LogRedaction.scrub(path) == "/api/image/serve/id?token=<redacted>&size=2&authSig=<redacted>")
+    }
+
+    @Test func redactsConfirmationIDsInLogLines() {
+        #expect(LogRedaction.scrub(#"{"hass_confirm_id":"confirm-me"}"#) == #"{"hass_confirm_id":"<redacted>"}"#)
+    }
+
+    @Test func scrubsCredentialsOutsideTheWebSocketLogger() {
+        let line = #"{"password":"long \"quoted\" value","path":"/backup?password=key&more"}"#
+        #expect(LogRedaction.scrub(line) == #"{"password":"<redacted>","path":"/backup?password=<redacted>"}"#)
+    }
+
+    @Test func scrubsCredentialsAndConfirmationIDsInStructuredLogs() throws {
+        let value: [AnyHashable: Any] = [
+            "hass_confirm_id": "confirm-me",
+            "password": "passphrase",
+            1: [["client_secret": "client-key", "name": "kept"]],
+        ]
+        let result = try #require(LogRedaction.scrubValues(in: value) as? [AnyHashable: Any])
+        #expect(result["hass_confirm_id"] as? String == LogRedaction.placeholder)
+        #expect(result["password"] as? String == LogRedaction.placeholder)
+        #expect(result[1] as? [[String: String]] == [["client_secret": "<redacted>", "name": "kept"]])
+    }
+
+    @Test func unescapedAndSpacedMessageTypesStillHideThePayload() {
+        let command = #"Sending:  { "id": 1, "type" : "supervisor/api", "data": {"pin":"1234"} }"#
+        #expect(LogRedaction.redactWebSocket(command) == "Sending: 1 supervisor/api <redacted>")
+        let subscription = DashboardServerSubscription.zwaveAddNode.rawValue
+        let line = #"Sending: {"id":2,"type":"\#(subscription)","qr_code_string":"private"}"#
+        #expect(LogRedaction.redactWebSocket(line) == "Sending: 2 \(subscription) <redacted>")
+    }
+
+    @Test func redactsNumericActionCodesOnlyOnSend() {
+        let body = #"{"type":"call_service","service_data":{"code":4821,"other":5}}"#
+        #expect(
+            LogRedaction.redactWebSocket("Sending: " + body) ==
+                #"Sending: {"type":"call_service","service_data":{"code":<redacted>,"other":5}}"#
+        )
+        #expect(LogRedaction.redactWebSocket("Received: " + body) == "Received: " + body)
+    }
+
+    @Test func nestedCommandNameDoesNotBypassActionRedaction() {
+        let line = #"Sending: {"type":"call_service","data":{"type":"supervisor\/api","code":"4821"}}"#
+        #expect(!LogRedaction.redactWebSocket(line).contains("4821"))
+    }
+
     @Test func redactsApnsTokenLines() {
         let line = "Successfully registered for push notifications! APNS token: 27d3ed2bb0659913da42"
 

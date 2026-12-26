@@ -67,8 +67,8 @@ struct WatchRelayURLRebaseTests {
     /// transplanted. It also already works from any network, so leaving it alone costs nothing.
     @Test func leavesCloudhookURLsAlone() {
         let rebased = WatchRelayURLRebase.rebased(
-            url("https://hooks.nabu.casa/ABC123"),
-            connection: connection(cloudhookURL: "https://hooks.nabu.casa/ABC123"),
+            url("https://hooks.nabu.invalid/ABC123"),
+            connection: connection(cloudhookURL: "https://hooks.nabu.invalid/ABC123"),
             activeURL: url("http://homeassistant.local:8123")
         )
 
@@ -154,27 +154,27 @@ struct WatchRelayURLRebaseTests {
     }
 
     @Test func permitsEachConfiguredBase() {
-        let connection = connection(remoteUIURL: "https://abc123.ui.nabu.casa")
+        let connection = connection(remoteUIURL: "https://abc123.ui.nabu.invalid")
         #expect(WatchRelayURLRebase.isPermitted(
             url("http://homeassistant.local:8123/api/states"),
             connection: connection
         ))
         #expect(WatchRelayURLRebase.isPermitted(url("https://ha.example.com/api/states"), connection: connection))
-        #expect(WatchRelayURLRebase.isPermitted(url("https://abc123.ui.nabu.casa/api/states"), connection: connection))
+        #expect(WatchRelayURLRebase.isPermitted(url("https://abc123.ui.nabu.invalid/api/states"), connection: connection))
     }
 
     /// The watch sends the cloudhook from its own registration, which the phone doesn't hold — a
     /// different path on the same host. Those requests carry no bearer token, so matching the host
     /// is enough.
     @Test func permitsTheCloudhookHostWithADifferentPath() {
-        let connection = connection(cloudhookURL: "https://hooks.nabu.casa/PHONE_ID")
-        #expect(WatchRelayURLRebase.isPermitted(url("https://hooks.nabu.casa/WATCH_ID"), connection: connection))
+        let connection = connection(cloudhookURL: "https://hooks.nabu.invalid/PHONE_ID")
+        #expect(WatchRelayURLRebase.isPermitted(url("https://hooks.nabu.invalid/WATCH_ID"), connection: connection))
     }
 
     @Test func refusesTheCloudhookPathOnAnotherHost() {
-        let connection = connection(cloudhookURL: "https://hooks.nabu.casa/PHONE_ID")
+        let connection = connection(cloudhookURL: "https://hooks.nabu.invalid/PHONE_ID")
         #expect(WatchRelayURLRebase.isPermitted(
-            url("https://hooks.nabu.casa.evil.test/WATCH_ID"),
+            url("https://hooks.nabu.invalid.evil.test/WATCH_ID"),
             connection: connection
         ) == false)
     }
@@ -183,8 +183,8 @@ struct WatchRelayURLRebaseTests {
     /// too.
     @Test func rebasesRemoteUIURLs() {
         let rebased = WatchRelayURLRebase.rebased(
-            url("https://abc123.ui.nabu.casa/api/states"),
-            connection: connection(externalURL: nil, remoteUIURL: "https://abc123.ui.nabu.casa"),
+            url("https://abc123.ui.nabu.invalid/api/states"),
+            connection: connection(externalURL: nil, remoteUIURL: "https://abc123.ui.nabu.invalid"),
             activeURL: url("http://homeassistant.local:8123")
         )
 

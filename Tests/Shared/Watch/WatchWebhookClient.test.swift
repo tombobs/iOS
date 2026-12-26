@@ -5,13 +5,13 @@ import Testing
 struct WatchWebhookClientTests {
     private let secret: [UInt8] = Array(0 ..< 32)
     private let internalURL = URL(string: "http://homeassistant.invalid:8123")!
-    private let externalURL = URL(string: "https://example.duckdns.org")!
+    private let externalURL = URL(string: "https://external.invalid")!
 
     private func registration(cloudhook: Bool) -> WatchDeviceRegistration {
         WatchDeviceRegistration(
             webhookID: "watch-hook",
             webhookSecret: nil,
-            cloudhookURL: cloudhook ? URL(string: "https://hooks.nabu.casa/watch-hook") : nil,
+            cloudhookURL: cloudhook ? URL(string: "https://hooks.nabu.invalid/watch-hook") : nil,
             registeredAt: Date()
         )
     }
@@ -33,17 +33,17 @@ struct WatchWebhookClientTests {
             registration: registration(cloudhook: true)
         )
 
-        #expect(url.absoluteString == "https://hooks.nabu.casa/watch-hook")
+        #expect(url.absoluteString == "https://hooks.nabu.invalid/watch-hook")
     }
 
     @Test func usesCloudhookOnRemoteUI() {
         let url = WatchWebhookClient.webhookURL(
-            activeURL: URL(string: "https://example.ui.nabu.casa")!,
+            activeURL: URL(string: "https://example.ui.nabu.invalid")!,
             activeURLType: .remoteUI,
             registration: registration(cloudhook: true)
         )
 
-        #expect(url.absoluteString == "https://hooks.nabu.casa/watch-hook")
+        #expect(url.absoluteString == "https://hooks.nabu.invalid/watch-hook")
     }
 
     @Test func usesWebhookPathWithoutCloudhook() {
@@ -53,7 +53,7 @@ struct WatchWebhookClientTests {
             registration: registration(cloudhook: false)
         )
 
-        #expect(url.absoluteString == "https://example.duckdns.org/api/webhook/watch-hook")
+        #expect(url.absoluteString == "https://external.invalid/api/webhook/watch-hook")
     }
 
     @Test func plainBodyWithoutSecret() throws {
